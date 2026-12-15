@@ -1,0 +1,23 @@
+name: Compilar APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install cryptography
+      - run: unzip -o AREIO-AFRICEL-codigo.zip
+      - name: Repor a chave
+        env:
+          CHAVE: ${{ secrets.CHAVE_ASSINATURA }}
+        run: |
+          test -n "$CHAVE" || { echo "Falta o segredo CHAVE_ASSINATURA"; exit 1; }
+          printf '%s\n' "$CHAVE" > chave-assinatura.pem
+      - run: python build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AREIO-AFRICEL-apk
+          path: "*.apk"
